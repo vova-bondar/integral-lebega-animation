@@ -8,14 +8,38 @@
 Ролик идёт около 21 минуты, в нём 24 сцены в трёх частях: интеграл Лебега,
 его свойства и связь с Риманом, предельный переход под интегралом.
 
-## Что готово
+## Сцены
+
+Все 24 сцены сценария готовы в черновом качестве. Порядок склейки задаёт `scenes.txt`.
 
 | Сцена | Класс | Файл |
 |-------|-------|------|
 | 0.1 Вступление | `Intro` | `part1.py` |
 | 1.1 Два способа посчитать площадь | `TwoWays` | `part1.py` |
+| 1.2 Где Риман ломается | `RiemannFails` | `part1.py` |
+| 1.3 Простые функции | `SimpleFunctions` | `part1.py` |
+| 1.4 Функция Дирихле по Лебегу | `DirichletLebesgue` | `part1.py` |
+| 1.5 Интеграл по множеству и свойства | `SetIntegral` | `part1.py` |
+| 1.6 Три последовательности | `ThreeSequences` | `part1.py` |
+| 1.7 Расстояние в среднем | `MeanDistance` | `part1.py` |
+| 1.8 Две леммы | `TwoLemmas` | `part1.py` |
+| 1.9 Определение интеграла Лебега | `LebesgueDefinition` | `part1.py` |
+| 2.1 Арифметика интегрируемых функций | `Arithmetic` | `part2.py` |
+| 2.2 Абсолютная непрерывность | `AbsoluteContinuity` | `part2.py` |
+| 2.3 Неравенство Чебышёва | `Chebyshev` | `part2.py` |
+| 2.4 Нулевой интеграл | `ZeroIntegral` | `part2.py` |
+| 2.5 Интегральное свойство | `IntegralProperty` | `part2.py` |
+| 2.6 Риман и Лебег | `RiemannLebesgue` | `part2.py` |
+| 3.1 Главный вопрос | `MainQuestion` | `part3.py` |
+| 3.2 Сходимость в среднем | `MeanConvergence` | `part3.py` |
+| 3.3 Теорема Лебега о мажорируемой сходимости | `Dominated` | `part3.py` |
+| 3.4 Следствия теоремы Лебега | `Corollaries` | `part3.py` |
+| 3.5 Теорема Леви | `Levi` | `part3.py` |
+| 3.6 Почленное интегрирование рядов | `Series` | `part3.py` |
+| 3.7 Лемма Фату | `Fatou` | `part3.py` |
+| 3.8 Итог | `Summary` | `part3.py` |
 
-Остальные сцены добавляются по одной, порядок склейки задаёт `scenes.txt`.
+Сценарий лежит в `docs/scenario.md`. В исходном документе обрезано около 14 ячеек таблиц (текст пропадал на символе «|»), эти места восстановлены по тексту озвучки.
 
 ## Устройство
 
@@ -24,8 +48,8 @@ lebesgue/common.py     цвета, LaTeX с кириллицей, оси, сту
 lebesgue/narration.py  чтение voiceover.txt, синтезаторы речи, базовый класс NarratedScene
 voiceover.txt          текст диктора по сценам и меткам [0], [A], [B], ...
 part1.py               сцены 0.1, 1.1–1.9
-part2.py               сцены 2.1–2.6 (будет)
-part3.py               сцены 3.1–3.8 (будет)
+part2.py               сцены 2.1–2.6
+part3.py               сцены 3.1–3.8
 scenes.txt             порядок сцен для склейки
 render.sh              рендер всех сцен и склейка в один файл
 ```
@@ -85,13 +109,14 @@ manim -ql part1.py TwoWays     # одна сцена, черновик 480p
 
 | `VOICE` | Что это |
 |---------|---------|
-| `gtts` | Google TTS, нужен интернет. По умолчанию, если не установлен RHVoice |
+| `edge` | нейроголоса Microsoft Edge (`edge-tts`), нужен интернет. По умолчанию. Голос задаёт `EDGE_VOICE` (`ru-RU-DmitryNeural` или `ru-RU-SvetlanaNeural`), темп `EDGE_RATE` (по умолчанию `+10%`) |
+| `gtts` | Google TTS, нужен интернет |
 | `rhvoice` | RHVoice, офлайн. Голос задаёт `RHVOICE_VOICE` (по умолчанию `aleksandr-hq`; есть `anna`, `elena`, `irina`, `mikhail` и др.) |
 | `espeak` | eSpeak NG, офлайн, самый роботизированный |
 | `silent` | тишина по темпу 2,1 слова в секунду, для проверки картинки |
 
 ```bash
-VOICE=gtts manim -ql part1.py Intro
+VOICE=edge EDGE_VOICE=ru-RU-SvetlanaNeural manim -ql part1.py Intro
 ```
 
 Свой голос потом подключается через `RecorderService` из manim-voiceover:

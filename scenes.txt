@@ -15,3 +15,11 @@ part2.py Chebyshev
 part2.py ZeroIntegral
 part2.py IntegralProperty
 part2.py RiemannLebesgue
+part3.py MainQuestion
+part3.py MeanConvergence
+part3.py Dominated
+part3.py Corollaries
+part3.py Levi
+part3.py Series
+part3.py Fatou
+part3.py Summary
