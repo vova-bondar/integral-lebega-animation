@@ -7,7 +7,9 @@
 не нужны, и синхронизация работает с любым синтезатором.
 
 Синтезатор выбирается переменной окружения VOICE:
-    VOICE=gtts      Google TTS, нужен интернет (по умолчанию, если нет RHVoice)
+    VOICE=edge      нейроголос Microsoft Edge, нужен интернет (по умолчанию),
+                    голос задаёт EDGE_VOICE (ru-RU-DmitryNeural или ru-RU-SvetlanaNeural)
+    VOICE=gtts      Google TTS, нужен интернет
     VOICE=rhvoice   RHVoice офлайн, голос задаёт RHVOICE_VOICE (по умолчанию aleksandr-hq)
     VOICE=espeak    eSpeak NG офлайн, самый роботизированный
     VOICE=silent    без звука, длительность по темпу 2,1 слова в секунду
@@ -17,7 +19,6 @@ from __future__ import annotations
 
 import os
 import re
-import shutil
 import subprocess
 import wave
 from contextlib import contextmanager
@@ -146,11 +147,46 @@ class SilentService(_CommandTTS):
         return {"input_text": text, "input_data": input_data, "original_audio": audio_path}
 
 
+class EdgeTTSService(SpeechService):
+    """Нейроголоса Microsoft Edge через библиотеку edge-tts (бесплатно, нужен интернет)."""
+
+    def __init__(self, voice: str | None = None, rate: str | None = None, **kwargs):
+        self.voice = voice or os.environ.get("EDGE_VOICE", "ru-RU-DmitryNeural")
+        self.rate = rate or os.environ.get("EDGE_RATE", "+10%")
+        super().__init__(**kwargs)
+
+    def generate_from_text(self, text, cache_dir=None, path=None, **kwargs):
+        import asyncio
+
+        import edge_tts
+
+        cache_dir = cache_dir or self.cache_dir
+        input_text = remove_bookmarks(text)
+        input_data = {"input_text": input_text, "service": "edge", "voice": self.voice, "rate": self.rate}
+        cached = self.get_cached_result(input_data, cache_dir)
+        if cached is not None:
+            return cached
+        audio_path = path or self.get_audio_basename(input_data) + ".mp3"
+        out = str(Path(cache_dir) / audio_path)
+        for attempt in range(4):
+            try:
+                proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or None
+                asyncio.run(edge_tts.Communicate(input_text, self.voice, rate=self.rate, proxy=proxy).save(out))
+                break
+            except Exception as e:  # сеть иногда рвёт соединение
+                if attempt == 3:
+                    raise
+                logger.warning(f"edge-tts: {e}, повтор")
+        return {"input_text": text, "input_data": input_data, "original_audio": audio_path}
+
+
 def make_speech_service(cache_dir: str | None = None) -> SpeechService:
     choice = os.environ.get("VOICE", "auto").lower()
     if choice == "auto":
-        choice = "rhvoice" if shutil.which("RHVoice-test") else "gtts"
+        choice = "edge"
     kwargs = {"cache_dir": cache_dir} if cache_dir else {}
+    if choice == "edge":
+        return EdgeTTSService(**kwargs)
     if choice == "rhvoice":
         return RHVoiceService(**kwargs)
     if choice == "espeak":

@@ -1,3 +1,11 @@
 # Порядок сцен для склейки: файл и класс. Строки с # пропускаются.
 part1.py Intro
 part1.py TwoWays
+part1.py RiemannFails
+part1.py SimpleFunctions
+part1.py DirichletLebesgue
+part1.py SetIntegral
+part1.py ThreeSequences
+part1.py MeanDistance
+part1.py TwoLemmas
+part1.py LebesgueDefinition

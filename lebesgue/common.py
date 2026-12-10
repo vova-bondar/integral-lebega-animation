@@ -24,6 +24,9 @@ from manim import (
     RED,
     RIGHT,
     TEAL,
+    DL,
+    DR,
+    UL,
     UP,
     UR,
     WHITE,
@@ -346,6 +349,111 @@ def lebesgue_bands(
         bands.add(pieces)
         prev = y
     return bands
+
+
+
+
+
+# ---------------------------------------------------------------------------
+# Функция Дирихле
+# ---------------------------------------------------------------------------
+
+
+def rationals(q_max: int = 40) -> list[float]:
+    """Рациональные p/q ∈ [0, 1] с q ≤ q_max, без повторов."""
+    from math import gcd
+
+    pts = {0.0, 1.0}
+    for q in range(2, q_max + 1):
+        for p in range(1, q):
+            if gcd(p, q) == 1:
+                pts.add(p / q)
+    return sorted(pts)
+
+
+def dirichlet_picture(axes: Axes, q_max: int = 40, dot_radius: float = 0.018) -> VGroup:
+    """Функция Дирихле I(ℚ ∩ [0, 1]): точки p/q на уровне 1 и сплошная линия на нуле.
+
+    Возвращает VGroup(dots, zero_line). Это картинка, а не вся функция:
+    точки при q ≤ q_max изображают рациональные числа.
+    """
+    from manim import Dot
+
+    dots = VGroup(*(Dot(axes.c2p(x, 1), radius=dot_radius, color=C_FUNC) for x in rationals(q_max)))
+    zero_line = Line(axes.c2p(0, 0), axes.c2p(1, 0), color=C_FUNC, stroke_width=5)
+    return VGroup(dots, zero_line)
+
+
+# ---------------------------------------------------------------------------
+# Ступенчатые функции как списки кусков [(x0, x1, значение), ...]
+# ---------------------------------------------------------------------------
+
+
+def step_value(pieces, x: float) -> float:
+    for a, b, v in pieces:
+        if a <= x < b or (x == b == pieces[-1][1]):
+            return v
+    return 0.0
+
+
+def step_area(pieces) -> float:
+    return sum((b - a) * v for a, b, v in pieces)
+
+
+def breakpoints(*piece_lists) -> list[float]:
+    pts = sorted({p for pieces in piece_lists for a, b, _ in pieces for p in (a, b)})
+    return pts
+
+
+def gold_between(axes: Axes, pf, pg, color=C_DIST, opacity: float = DIST_OPACITY) -> VGroup:
+    """Золотая заливка между двумя ступенчатыми функциями (площадь |f − g|)."""
+    pts = breakpoints(pf, pg)
+    out = VGroup()
+    for a, b in zip(pts[:-1], pts[1:]):
+        m = (a + b) / 2
+        u, v = step_value(pf, m), step_value(pg, m)
+        if abs(u - v) > 1e-9:
+            out.add(block(axes, a, b, max(u, v), color=color, opacity=opacity, stroke_width=0, y0=min(u, v)))
+    return out
+
+
+def step_graph(axes: Axes, pieces, color=C_FUNC, stroke_width: float = 4) -> VGroup:
+    """Ступенчатая функция линиями (без заливки): горизонтальные отрезки."""
+    return VGroup(*(Line(axes.c2p(a, v), axes.c2p(b, v), color=color, stroke_width=stroke_width) for a, b, v in pieces))
+
+
+def clipped_tower(axes: Axes, height: float, width: float, y_max: float, color=C_BAD, opacity: float = 0.6) -> VGroup:
+    """Прямоугольник [0, width] × [0, height], обрезанный по y_max; при обрезке сверху стрелка и число."""
+    from manim import Arrow as _Arrow
+
+    h = min(height, y_max)
+    rect = block(axes, 0, width, h, color=color, opacity=opacity)
+    group = VGroup(rect)
+    if height > y_max + 1e-9:
+        top = axes.c2p(width / 2, y_max)
+        arrow = _Arrow(top, top + UP * 0.45, buff=0, color=color, stroke_width=4, max_tip_length_to_length_ratio=0.4)
+        label = DecimalNumber(height, num_decimal_places=0, font_size=24, color=color).next_to(arrow, RIGHT, buff=0.05)
+        group.add(arrow, label)
+    return group
+
+
+def fit(t, total_fraction: float = 1.0, minimum: float = 0.5) -> float:
+    """Сколько секунд осталось до конца фразы (с запасом), но не меньше minimum."""
+    return max(t.get_remaining_duration() * total_fraction - 0.1, minimum)
+
+
+def check_mark(color=GREEN, size: float = 0.5) -> VMobject:
+    from manim import VMobject as _V
+
+    m = _V(color=color, stroke_width=8)
+    m.set_points_as_corners([LEFT * 0.5 + UP * 0.05, DOWN * 0.45 + LEFT * 0.1, RIGHT * 0.55 + UP * 0.6])
+    return m.scale_to_fit_width(size)
+
+
+def cross_mark(color=RED, size: float = 0.5) -> VGroup:
+    a = Line(UL * 0.5, DR * 0.5, color=color, stroke_width=8)
+    b = Line(UR * 0.5, DL * 0.5, color=color, stroke_width=8)
+    return VGroup(a, b).scale_to_fit_width(size)
 
 
 __all__ = [name for name in dir() if not name.startswith("_")]
