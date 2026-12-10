@@ -9,3 +9,9 @@ part1.py ThreeSequences
 part1.py MeanDistance
 part1.py TwoLemmas
 part1.py LebesgueDefinition
+part2.py Arithmetic
+part2.py AbsoluteContinuity
+part2.py Chebyshev
+part2.py ZeroIntegral
+part2.py IntegralProperty
+part2.py RiemannLebesgue
