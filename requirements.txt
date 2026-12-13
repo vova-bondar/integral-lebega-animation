@@ -1,0 +1,3 @@
+manim>=0.19
+manim-voiceover[gtts]>=0.4
+edge-tts>=7
